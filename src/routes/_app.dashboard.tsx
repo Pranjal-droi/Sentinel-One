@@ -13,6 +13,7 @@ import {
   ChevronRight,
   MapPin,
   Clock,
+  type LucideIcon,
 } from "lucide-react";
 import {
   Area,
@@ -586,7 +587,7 @@ function MiniStat({
   sub,
   tone = "violet",
 }: {
-  icon: any;
+  icon: LucideIcon;
   label: string;
   value: string;
   sub: string;

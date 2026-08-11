@@ -7,6 +7,7 @@ import {
   Plus,
   Pencil,
   Trash2,
+  type LucideIcon,
 } from "lucide-react";
 import { useMemo, useState, type FormEvent } from "react";
 import {
@@ -673,7 +674,7 @@ function SeverityCard({
   label: string;
   value: number;
   tone: "rose" | "orange" | "amber" | "cyan";
-  icon: any;
+  icon: LucideIcon;
 }) {
   const tones: Record<string, string> = {
     rose: "from-rose-500/20 to-rose-500/5 text-rose-300",

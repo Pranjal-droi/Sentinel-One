@@ -1,5 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Mail, Shield, Building2, Activity, KeyRound } from "lucide-react";
+import {
+  Mail,
+  Shield,
+  Building2,
+  Activity,
+  KeyRound,
+  type LucideIcon,
+} from "lucide-react";
 import { PageHeader } from "@/components/app/page-header";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -189,7 +196,7 @@ function Profile() {
   );
 }
 
-function Row({ icon: Icon, label }: { icon: any; label: string }) {
+function Row({ icon: Icon, label }: { icon: LucideIcon; label: string }) {
   return (
     <div className="inline-flex items-center gap-2 rounded-lg border border-border bg-background/40 px-3 py-2 text-left">
       <Icon className="h-3.5 w-3.5 text-muted-foreground" />

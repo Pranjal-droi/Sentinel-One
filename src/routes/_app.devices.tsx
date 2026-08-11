@@ -11,6 +11,7 @@ import {
   Trash2,
   Power,
   PowerOff,
+  type LucideIcon,
 } from "lucide-react";
 import { useMemo, useState, type FormEvent } from "react";
 import { PageHeader } from "@/components/app/page-header";
@@ -663,7 +664,7 @@ function Field({
   label,
   value,
 }: {
-  icon: any;
+  icon: LucideIcon;
   label: string;
   value: string;
 }) {
