@@ -16,6 +16,14 @@ export interface ActivityItem {
     | "threat_detected"
     | "threat_resolved";
   timestamp?: string;
+
+  // Access-specific fields for unified event model
+  uid?: string;
+  user?: string;
+  device?: string;
+  result?: "granted" | "denied" | "blocked";
+  reason?: string;
+  location?: string;
 }
 
 let activityState: ActivityItem[] = [];

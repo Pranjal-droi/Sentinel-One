@@ -41,7 +41,7 @@ function Logs() {
         );
       return okF && okQ;
     });
-  }, [q, filter]);
+  }, [q, filter, accessEvents]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
   const rows = filtered.slice((page - 1) * perPage, page * perPage);

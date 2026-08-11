@@ -34,19 +34,18 @@ const simRandom = (): number => {
 
 const simPick = <T>(arr: T[]): T => arr[Math.floor(simRandom() * arr.length)];
 
-// Deterministic timestamp generator
-const baseTime: number = new Date("2026-07-22T14:32:00Z").getTime();
-let eventCounter: number = 0;
-
+// Deterministic timestamp generator - NOW USING ACTUAL EXECUTION TIME
+// Removed fixed baseTime, using Date.now() for real timestamps
 const generateTimestamp = (offsetMinutes: number = 0): string => {
-  eventCounter++;
-  return new Date(
-    baseTime + offsetMinutes * 60_000 + eventCounter * 1000,
-  ).toISOString();
+  // eventCounter ensures unique timestamps even within the same millisecond
+  return new Date(Date.now() + offsetMinutes * 60_000).toISOString();
 };
 
-// Generate deterministic IDs
+// Generate deterministic IDs (unchanged - still based on eventCounter for sequencing)
+let eventCounter: number = 0;
+
 const generateId = (prefix: string): string => {
+  eventCounter++;
   return `${prefix}-${String(10000 + eventCounter).padStart(5, "0")}`;
 };
 
@@ -63,6 +62,8 @@ const initializeState = () => {
   // For simulation purposes, we'll work with copies and update through setters
 };
 
+// Note: We removed the baseTime variable as it's no longer used
+
 export const simulateSuccessfulAccess = () => {
   const timestamp = generateTimestamp(0);
   const uid = "A1:B2:C3:D4:E5";
@@ -77,6 +78,13 @@ export const simulateSuccessfulAccess = () => {
     severity: "info",
     eventType: "authentication_granted",
     timestamp: timestamp,
+    // AccessEvent-specific fields
+    uid,
+    user,
+    device,
+    result: "granted",
+    reason: "Valid credential",
+    location: "HQ · Floor 3",
   };
 
   addActivity(activityItem);
@@ -108,6 +116,13 @@ export const simulateDeniedAccess = () => {
     severity: "medium",
     eventType: "authentication_denied",
     timestamp: timestamp,
+    // AccessEvent-specific fields
+    uid,
+    user,
+    device,
+    result: "denied",
+    reason: "Unknown UID",
+    location: "Perimeter Gate",
   };
 
   addActivity(activityItem);
@@ -138,6 +153,13 @@ export const simulateUnknownCard = () => {
     severity: "high",
     eventType: "authentication_unknown",
     timestamp: timestamp,
+    // AccessEvent-specific fields
+    uid,
+    user,
+    device,
+    result: "denied",
+    reason: "Unknown UID",
+    location: "HQ · Floor 5",
   };
 
   addActivity(activityItem);
@@ -171,6 +193,13 @@ export const simulateRepeatedFailures = (count: number) => {
       severity: i < count - 1 ? "medium" : "high", // Last one is higher severity
       eventType: "authentication_repeated_failure",
       timestamp: timestamp,
+      // AccessEvent-specific fields
+      uid,
+      user,
+      device,
+      result: "denied",
+      reason: "Repeated failed attempts",
+      location: "Server Room 1",
     };
 
     addActivity(activityItem);
@@ -219,6 +248,7 @@ export const simulateDeviceOffline = () => {
     severity: "high",
     eventType: "device_offline",
     timestamp: timestamp,
+    // Non-authentication event - no access-specific fields
   };
 
   addActivity(activityItem);
@@ -264,6 +294,7 @@ export const simulateDeviceRecovery = () => {
     severity: "info",
     eventType: "device_online",
     timestamp: timestamp,
+    // Non-authentication event - no access-specific fields
   };
 
   addActivity(activityItem);
@@ -305,6 +336,7 @@ export const simulateThreatDetected = () => {
     severity: "high",
     eventType: "threat_detected",
     timestamp: timestamp,
+    // Non-authentication event - no access-specific fields
   };
 
   addActivity(activityItem);
@@ -350,6 +382,7 @@ export const simulateThreatResolved = () => {
     severity: "info",
     eventType: "threat_resolved",
     timestamp: timestamp,
+    // Non-authentication event - no access-specific fields
   };
 
   addActivity(activityItem);

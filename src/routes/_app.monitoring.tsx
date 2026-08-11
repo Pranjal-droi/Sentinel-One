@@ -44,7 +44,7 @@ function Monitoring() {
       });
     }, 2200);
     return () => clearInterval(i);
-  }, [paused]);
+  }, [paused, accessEvents]);
 
   return (
     <div className="space-y-8">

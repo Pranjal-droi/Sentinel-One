@@ -13,6 +13,7 @@ import {
 import { aggregateAuthenticationStats } from "@/lib/authentication.aggregation";
 import { useThreatsStore } from "@/lib/threats-store";
 import { useUsersStore } from "@/lib/users-store";
+import type { ActivityItem } from "@/lib/activity-store";
 
 export function useDashboardService() {
   const users = useUsersStore();
@@ -21,6 +22,18 @@ export function useDashboardService() {
   const cards = useCardsStore();
   const activity = useActivityStore();
   const notifications = useNotificationsStore();
+
+  // Helper to get activity items from the last 24 hours
+  const getRecentActivity = (activityItems: ActivityItem[]) => {
+    const now = Date.now();
+    const twentyFourHoursAgo = now - 24 * 60 * 60 * 1000;
+    return activityItems.filter((item) => {
+      if (!item.timestamp) return false;
+      const itemTime = new Date(item.timestamp).getTime();
+      // Avoid counting future-dated events
+      return itemTime >= twentyFourHoursAgo && itemTime <= now;
+    });
+  };
 
   return useMemo(() => {
     const activeUsers = users.filter((user) => user.status === "active").length;
@@ -50,8 +63,12 @@ export function useDashboardService() {
       (notification) => !notification.read,
     ).length;
 
-    // Calculate dynamic authentication statistics from activity items
+    // Calculate dynamic authentication statistics from ALL activity items (for security health)
     const authStats = aggregateAuthenticationStats(activity);
+
+    // Calculate recent authentication statistics from the last 24 hours (for 24h KPIs)
+    const recentActivity = getRecentActivity(activity);
+    const recentAuthStats = aggregateAuthenticationStats(recentActivity);
 
     const accessTrendData = trendAccess.map((entry) => ({
       ...entry,
@@ -73,7 +90,7 @@ export function useDashboardService() {
       denied: entry.denied + Math.max(0, devicesOffline * 3 - index),
     }));
 
-    // Calculate security health score (0-100)
+    // Calculate security health score (0-100) using ALL-TIME auth stats (as established)
     const deviceAvailabilityRatio = devicesOffline / totalDevices;
     const deviceAvailabilityPenalty = deviceAvailabilityRatio * 25; // Max 25pts
 
@@ -157,14 +174,15 @@ export function useDashboardService() {
       accessTrendData,
       weeklyTrendData,
       severityMix,
-      // Replace mock KPI with dynamic authentication stats
+      // Replace mock KPI with dynamic authentication stats (24-hour window)
       kpi: {
         ...kpi,
-        granted: authStats.granted,
-        denied: authStats.denied,
+        granted: recentAuthStats.granted,
+        denied: recentAuthStats.denied,
+        todayAttempts: recentAuthStats.totalAttempts,
       },
       accessEvents,
-      // New security health metrics
+      // New security health metrics (using all-time auth stats)
       securityHealthScore,
       systemStatus,
       threatLevel,
