@@ -81,6 +81,9 @@ function Dashboard() {
     severityMix,
     kpi,
     accessEvents,
+    securityHealthScore,
+    systemStatus,
+    threatLevel,
   } = useDashboardService();
 
   return (
@@ -97,7 +100,7 @@ function Dashboard() {
                 <span className="absolute inline-flex h-full w-full animate-[ping-slow_1.8s_ease-out_infinite] rounded-full bg-emerald-400/60" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
               </span>
-              All systems operational
+              {systemStatus}
             </div>
             <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight md:text-4xl">
               Welcome back,{" "}
@@ -121,7 +124,7 @@ function Dashboard() {
             <MiniStat
               icon={Gauge}
               label="Security score"
-              value={`${kpi.securityScore}/100`}
+              value={`${securityHealthScore}/100`}
               sub="Above baseline"
               tone="emerald"
             />

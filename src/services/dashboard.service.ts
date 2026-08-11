@@ -69,6 +69,66 @@ export function useDashboardService() {
       denied: entry.denied + Math.max(0, devicesOffline * 3 - index),
     }));
 
+    // Calculate security health score (0-100)
+    const deviceAvailabilityRatio = devicesOffline / totalDevices;
+    const deviceAvailabilityPenalty = deviceAvailabilityRatio * 25; // Max 25pts
+
+    const activeThreatPenalty = Math.min(activeThreats * 4, 20); // Max 20pts
+    const criticalThreatPenalty = Math.min(criticalThreats * 8, 20); // Max 20pts
+
+    const authFailureRatio = kpi.denied / (kpi.granted + kpi.denied);
+    const authFailurePenalty = authFailureRatio * 20; // Max 20pts
+
+    const totalCards = kpi.cards || 1; // Avoid division by zero
+    const disabledCardRatio = disabledCards / totalCards;
+    const disabledCardPenalty = disabledCardRatio * 15; // Max 15pts
+
+    let securityHealthScore =
+      100 -
+      deviceAvailabilityPenalty -
+      activeThreatPenalty -
+      criticalThreatPenalty -
+      authFailurePenalty -
+      disabledCardPenalty;
+
+    // Clamp between 0 and 100
+    securityHealthScore = Math.max(
+      0,
+      Math.min(100, Math.round(securityHealthScore)),
+    );
+
+    // Determine system status based on score
+    let systemStatus = "SECURE";
+    if (securityHealthScore >= 90) {
+      systemStatus = "SECURE";
+    } else if (securityHealthScore >= 75) {
+      systemStatus = "GUARDED";
+    } else if (securityHealthScore >= 50) {
+      systemStatus = "DEGRADED";
+    } else {
+      systemStatus = "CRITICAL";
+    }
+
+    // Determine threat level based on existing threat state
+    let threatLevel = "LOW";
+    if (
+      (activeThreats >= 1 && activeThreats <= 3 && criticalThreats === 0) ||
+      (activeThreats === 0 && criticalThreats >= 1 && criticalThreats <= 1)
+    ) {
+      threatLevel = "MEDIUM";
+    } else if (
+      (activeThreats >= 4 && activeThreats <= 6) ||
+      (criticalThreats >= 2 && criticalThreats <= 2) ||
+      (activeThreats >= 1 &&
+        activeThreats <= 3 &&
+        criticalThreats >= 1 &&
+        criticalThreats <= 1)
+    ) {
+      threatLevel = "HIGH";
+    } else {
+      threatLevel = "CRITICAL";
+    }
+
     return {
       users,
       devices,
@@ -91,6 +151,10 @@ export function useDashboardService() {
       severityMix,
       kpi,
       accessEvents,
+      // New security health metrics
+      securityHealthScore,
+      systemStatus,
+      threatLevel,
     };
   }, [users, devices, threats, cards, activity, notifications]);
 }
