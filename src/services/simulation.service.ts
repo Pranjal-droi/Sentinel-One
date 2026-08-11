@@ -1,3 +1,16 @@
+import type { ActivityItem } from "@/lib/activity-store";
+import type { NotificationItem } from "@/lib/notifications-store";
+import {
+  simulateSuccessfulAccess,
+  simulateDeniedAccess,
+  simulateUnknownCard,
+  simulateRepeatedFailures,
+  simulateDeviceOffline,
+  simulateDeviceRecovery,
+  simulateThreatDetected,
+  simulateThreatResolved,
+} from "@/lib/simulation-store";
+
 export type SimulationType =
   "valid" | "unknown" | "inactive" | "failed" | "flood" | "offline" | "tamper";
 
@@ -11,91 +24,95 @@ export interface SimulationResult {
   timestamp: string;
 }
 
-function random(min: number, max: number) {
-  return Math.floor(Math.random() * (max - min + 1)) + min;
-}
-
 export function runSimulation(type: SimulationType): SimulationResult {
   const time = new Date().toLocaleTimeString();
+  const timestamp = new Date().toISOString();
 
-  const id = Date.now().toString() + Math.random().toString(36).slice(2);
-
+  // Call the appropriate simulation function
   switch (type) {
     case "valid":
+      simulateSuccessfulAccess();
       return {
-        id,
+        id: `SIM-${Date.now()}`,
         title: "Valid Authentication",
         severity: "Safe",
-        riskScore: random(0, 10),
+        riskScore: 5, // Low risk for successful access
         status: "Completed",
         message: "RFID authenticated successfully.",
-        timestamp: time,
+        timestamp,
       };
 
     case "unknown":
+      simulateDeniedAccess(); // Treat inactive as denied access
       return {
-        id,
-        title: "Unknown RFID",
+        id: `SIM-${Date.now()}`,
+        title: "Inactive RFID",
         severity: "Medium",
-        riskScore: random(35, 55),
+        riskScore: 55, // Medium-high risk for inactive card
         status: "Completed",
-        message: "Unknown RFID detected.",
-        timestamp: time,
+        message: "Inactive RFID attempted authorization.",
+        timestamp,
       };
 
     case "inactive":
+      simulateUnknownCard();
       return {
-        id,
-        title: "Inactive RFID",
+        id: `SIM-${Date.now()}`,
+        title: "Unknown RFID",
         severity: "Medium",
-        riskScore: random(45, 65),
+        riskScore: 45, // Medium risk for unknown card
         status: "Completed",
-        message: "Inactive RFID attempted authentication.",
-        timestamp: time,
+        message: "Unknown RFID detected.",
+        timestamp,
       };
 
     case "failed":
+      simulateRepeatedFailures(5); // Exactly 5 failures as specified
       return {
-        id,
+        id: `SIM-${Date.now()}`,
         title: "Repeated Failed Authentication",
         severity: "High",
-        riskScore: random(70, 85),
+        riskScore: 75, // High risk for repeated failures
         status: "Completed",
         message: "Multiple failed scans detected.",
-        timestamp: time,
+        timestamp,
       };
 
     case "flood":
+      // Simulate many rapid failures - use a higher count for flood
+      simulateRepeatedFailures(10);
       return {
-        id,
+        id: `SIM-${Date.now()}`,
         title: "Rapid Scan Flood",
         severity: "Critical",
-        riskScore: random(90, 100),
+        riskScore: 95, // Critical risk for flood attack
         status: "Completed",
         message: "Possible brute-force attack detected.",
-        timestamp: time,
+        timestamp,
       };
 
     case "offline":
+      simulateDeviceOffline();
       return {
-        id,
+        id: `SIM-${Date.now()}`,
         title: "ESP32 Offline",
         severity: "Medium",
-        riskScore: random(40, 60),
+        riskScore: 50, // Medium risk for device offline
         status: "Completed",
         message: "Device heartbeat lost.",
-        timestamp: time,
+        timestamp,
       };
 
     case "tamper":
+      simulateThreatDetected(); // Treat tampering as threat detection
       return {
-        id,
+        id: `SIM-${Date.now()}`,
         title: "Device Tampering",
         severity: "Critical",
-        riskScore: random(85, 100),
+        riskScore: 90, // Critical risk for tampering
         status: "Completed",
         message: "Possible physical tampering detected.",
-        timestamp: time,
+        timestamp,
       };
   }
 }
