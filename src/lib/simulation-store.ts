@@ -75,6 +75,8 @@ export const simulateSuccessfulAccess = () => {
     detail: `User ${user} granted access via ${device}`,
     time: new Date().toLocaleTimeString(),
     severity: "info",
+    eventType: "authentication_granted",
+    timestamp: timestamp,
   };
 
   addActivity(activityItem);
@@ -104,6 +106,8 @@ export const simulateDeniedAccess = () => {
     detail: `Unknown card attempted access via ${device}`,
     time: new Date().toLocaleTimeString(),
     severity: "medium",
+    eventType: "authentication_denied",
+    timestamp: timestamp,
   };
 
   addActivity(activityItem);
@@ -132,6 +136,8 @@ export const simulateUnknownCard = () => {
     detail: `Unregistered card ${uid} detected by ${device}`,
     time: new Date().toLocaleTimeString(),
     severity: "high",
+    eventType: "authentication_unknown",
+    timestamp: timestamp,
   };
 
   addActivity(activityItem);
@@ -163,6 +169,8 @@ export const simulateRepeatedFailures = (count: number) => {
       detail: `Failed attempt ${i + 1}/${count} from ${uid} via ${device}`,
       time: new Date().toLocaleTimeString(),
       severity: i < count - 1 ? "medium" : "high", // Last one is higher severity
+      eventType: "authentication_repeated_failure",
+      timestamp: timestamp,
     };
 
     addActivity(activityItem);
@@ -209,6 +217,8 @@ export const simulateDeviceOffline = () => {
     detail: `${onlineDevice.name} at ${onlineDevice.location} lost connection`,
     time: new Date().toLocaleTimeString(),
     severity: "high",
+    eventType: "device_offline",
+    timestamp: timestamp,
   };
 
   addActivity(activityItem);
@@ -252,6 +262,8 @@ export const simulateDeviceRecovery = () => {
     detail: `${offlineDevice.name} at ${offlineDevice.location} restored connection`,
     time: new Date().toLocaleTimeString(),
     severity: "info",
+    eventType: "device_online",
+    timestamp: timestamp,
   };
 
   addActivity(activityItem);
@@ -291,6 +303,8 @@ export const simulateThreatDetected = () => {
     detail: `Suspicious activity detected on ${threat.device}`,
     time: new Date().toLocaleTimeString(),
     severity: "high",
+    eventType: "threat_detected",
+    timestamp: timestamp,
   };
 
   addActivity(activityItem);
@@ -334,6 +348,8 @@ export const simulateThreatResolved = () => {
     detail: `Threat "${openThreat.title}" has been resolved`,
     time: new Date().toLocaleTimeString(),
     severity: "info",
+    eventType: "threat_resolved",
+    timestamp: timestamp,
   };
 
   addActivity(activityItem);

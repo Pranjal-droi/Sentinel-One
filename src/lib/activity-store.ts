@@ -6,6 +6,16 @@ export interface ActivityItem {
   detail: string;
   time: string;
   severity: "critical" | "high" | "medium" | "low" | "info";
+  eventType?:
+    | "authentication_granted"
+    | "authentication_denied"
+    | "authentication_unknown"
+    | "authentication_repeated_failure"
+    | "device_offline"
+    | "device_online"
+    | "threat_detected"
+    | "threat_resolved";
+  timestamp?: string;
 }
 
 let activityState: ActivityItem[] = [];

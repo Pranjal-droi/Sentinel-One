@@ -10,6 +10,7 @@ import {
   trendAccess,
   trendWeekly,
 } from "@/lib/mock-data";
+import { aggregateAuthenticationStats } from "@/lib/authentication.aggregation";
 import { useThreatsStore } from "@/lib/threats-store";
 import { useUsersStore } from "@/lib/users-store";
 
@@ -49,6 +50,9 @@ export function useDashboardService() {
       (notification) => !notification.read,
     ).length;
 
+    // Calculate dynamic authentication statistics from activity items
+    const authStats = aggregateAuthenticationStats(activity);
+
     const accessTrendData = trendAccess.map((entry) => ({
       ...entry,
       granted: Math.max(0, entry.granted + users.length * 0.4),
@@ -76,7 +80,11 @@ export function useDashboardService() {
     const activeThreatPenalty = Math.min(activeThreats * 4, 20); // Max 20pts
     const criticalThreatPenalty = Math.min(criticalThreats * 8, 20); // Max 20pts
 
-    const authFailureRatio = kpi.denied / (kpi.granted + kpi.denied);
+    const authFailureRatio =
+      authStats.totalAttempts > 0
+        ? (authStats.denied + authStats.unknown + authStats.repeatedFailures) /
+          authStats.totalAttempts
+        : 0;
     const authFailurePenalty = authFailureRatio * 20; // Max 20pts
 
     const totalCards = kpi.cards || 1; // Avoid division by zero
@@ -149,7 +157,12 @@ export function useDashboardService() {
       accessTrendData,
       weeklyTrendData,
       severityMix,
-      kpi,
+      // Replace mock KPI with dynamic authentication stats
+      kpi: {
+        ...kpi,
+        granted: authStats.granted,
+        denied: authStats.denied,
+      },
       accessEvents,
       // New security health metrics
       securityHealthScore,
