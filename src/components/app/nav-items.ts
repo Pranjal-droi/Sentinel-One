@@ -1,0 +1,32 @@
+import {
+  LayoutDashboard,
+  Radio,
+  ScrollText,
+  ShieldAlert,
+  Users,
+  CreditCard,
+  Cpu,
+  BarChart3,
+  FileText,
+  Bell,
+  Settings,
+  User,
+  HelpCircle,
+} from "lucide-react";
+
+export const navItems = [
+  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/monitoring", label: "Live Monitoring", icon: Radio },
+  { to: "/logs", label: "Access Logs", icon: ScrollText },
+  { to: "/threats", label: "Threat Center", icon: ShieldAlert },
+  { to: "/attack-simulation", label: "Attack Simulation", icon: ShieldAlert },
+  { to: "/users", label: "Users", icon: Users },
+  { to: "/cards", label: "RFID Cards", icon: CreditCard },
+  { to: "/devices", label: "Devices", icon: Cpu },
+  { to: "/analytics", label: "Analytics", icon: BarChart3 },
+  { to: "/reports", label: "Reports", icon: FileText },
+  { to: "/notifications", label: "Notifications", icon: Bell },
+  { to: "/settings", label: "Settings", icon: Settings },
+  { to: "/profile", label: "Profile", icon: User },
+  { to: "/help", label: "Help", icon: HelpCircle },
+] as const;
