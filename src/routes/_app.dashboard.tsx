@@ -467,22 +467,27 @@ function Dashboard() {
                   className="border-b border-border/60 last:border-0 hover:bg-muted/30"
                 >
                   <Td className="font-mono text-xs text-muted-foreground">
-                    {new Date(e.timestamp).toLocaleTimeString("en-US", {
+                    {new Date(e.timestamp || "").toLocaleTimeString("en-US", {
                       hour12: false,
                     })}
                   </Td>
-                  <Td className="font-mono text-xs">{e.uid}</Td>
-                  <Td>{e.user}</Td>
-                  <Td className="text-muted-foreground">{e.device}</Td>
+                  <Td className="font-mono text-xs">{e.uid || ""}</Td>
+                  <Td>{e.user || ""}</Td>
+                  <Td className="text-muted-foreground">{e.device || ""}</Td>
                   <Td className="text-muted-foreground">
                     <span className="inline-flex items-center gap-1">
                       <MapPin className="h-3 w-3" />
-                      {e.location}
+                      {e.location || ""}
                     </span>
                   </Td>
-                  <Td className="text-muted-foreground">{e.reason}</Td>
+                  <Td className="text-muted-foreground">{e.reason || ""}</Td>
                   <Td>
-                    <ResultBadge result={e.result} />
+                    <ResultBadge
+                      result={
+                        (e.result || "granted") as
+                          "granted" | "denied" | "blocked"
+                      }
+                    />
                   </Td>
                 </tr>
               ))}

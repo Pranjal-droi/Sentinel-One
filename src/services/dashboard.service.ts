@@ -3,17 +3,12 @@ import { useActivityStore } from "@/lib/activity-store";
 import { useCardsStore } from "@/lib/cards-store";
 import { useDevicesStore } from "@/lib/devices-store";
 import { useNotificationsStore } from "@/lib/notifications-store";
-import {
-  accessEvents,
-  kpi,
-  severityMix,
-  trendAccess,
-  trendWeekly,
-} from "@/lib/mock-data";
+import { kpi, severityMix, trendAccess, trendWeekly } from "@/lib/mock-data";
 import { aggregateAuthenticationStats } from "@/lib/authentication.aggregation";
 import { useThreatsStore } from "@/lib/threats-store";
 import { useUsersStore } from "@/lib/users-store";
 import type { ActivityItem } from "@/lib/activity-store";
+import type { AccessResult } from "@/lib/mock-data";
 
 export function useDashboardService() {
   const users = useUsersStore();
@@ -32,6 +27,19 @@ export function useDashboardService() {
       const itemTime = new Date(item.timestamp).getTime();
       // Avoid counting future-dated events
       return itemTime >= twentyFourHoursAgo && itemTime <= now;
+    });
+  };
+
+  // Helper to filter authentication-related activity items for live feed
+  const getAuthFeedItems = (activityItems: ActivityItem[]) => {
+    return activityItems.filter((item) => {
+      const eventType = item.eventType;
+      return (
+        eventType === "authentication_granted" ||
+        eventType === "authentication_denied" ||
+        eventType === "authentication_unknown" ||
+        eventType === "authentication_repeated_failure"
+      );
     });
   };
 
@@ -154,6 +162,9 @@ export function useDashboardService() {
       threatLevel = "CRITICAL";
     }
 
+    // Get authentication feed items (most recent first)
+    const authFeedItems = getAuthFeedItems(activity).slice(0, 8);
+
     return {
       users,
       devices,
@@ -181,7 +192,8 @@ export function useDashboardService() {
         denied: recentAuthStats.denied,
         todayAttempts: recentAuthStats.totalAttempts,
       },
-      accessEvents,
+      // Replace mock accessEvents with reactive auth feed items
+      accessEvents: authFeedItems,
       // New security health metrics (using all-time auth stats)
       securityHealthScore,
       systemStatus,
