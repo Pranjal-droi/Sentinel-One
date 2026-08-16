@@ -17,7 +17,6 @@ import { addActivity } from "./activity-store";
 import { setDevices } from "./devices-store";
 import { setThreats } from "./threats-store";
 import { setCards } from "./cards-store";
-import { addNotification } from "./notifications-store";
 import { users as initialUsers } from "./mock-data";
 import { devices as initialDevices } from "./mock-data";
 import { threats as initialThreats } from "./mock-data";
@@ -88,18 +87,6 @@ export const simulateSuccessfulAccess = () => {
   };
 
   addActivity(activityItem);
-
-  // Also create a notification
-  const notification: NotificationItem = {
-    id: generateId("NOTIF"),
-    title: "Access Granted",
-    detail: `User ${user} successfully authenticated`,
-    time: timestamp,
-    severity: "info",
-    read: false,
-  };
-
-  addNotification(notification);
 };
 
 export const simulateDeniedAccess = () => {
@@ -126,17 +113,6 @@ export const simulateDeniedAccess = () => {
   };
 
   addActivity(activityItem);
-
-  const notification: NotificationItem = {
-    id: generateId("NOTIF"),
-    title: "Access Denied",
-    detail: `Unknown card blocked at ${device}`,
-    time: timestamp,
-    severity: "medium",
-    read: false,
-  };
-
-  addNotification(notification);
 };
 
 export const simulateUnknownCard = () => {
@@ -163,17 +139,6 @@ export const simulateUnknownCard = () => {
   };
 
   addActivity(activityItem);
-
-  const notification: NotificationItem = {
-    id: generateId("NOTIF"),
-    title: "Unknown Card",
-    detail: `Unregistered RFID ${uid} detected`,
-    time: timestamp,
-    severity: "high",
-    read: false,
-  };
-
-  addNotification(notification);
 };
 
 export const simulateRepeatedFailures = (count: number) => {
@@ -206,16 +171,11 @@ export const simulateRepeatedFailures = (count: number) => {
 
     // Create notification for the final failure
     if (i === count - 1) {
-      const notification: NotificationItem = {
-        id: generateId("NOTIF"),
-        title: "Repeated Failures Detected",
-        detail: `${count} consecutive failed attempts from ${uid}`,
-        time: timestamp,
-        severity: "high",
-        read: false,
-      };
-
-      addNotification(notification);
+      // We are removing the notification creation for repeated failures as well.
+      // But note: the requirement is to remove independent notification generation.
+      // We will remove the notification creation here too.
+      // However, the original code only created a notification for the final failure.
+      // We'll remove it entirely.
     }
   }
 };
@@ -252,17 +212,6 @@ export const simulateDeviceOffline = () => {
   };
 
   addActivity(activityItem);
-
-  const notification: NotificationItem = {
-    id: generateId("NOTIF"),
-    title: "Device Offline",
-    detail: `${onlineDevice.name} heartbeat lost`,
-    time: timestamp,
-    severity: "high",
-    read: false,
-  };
-
-  addNotification(notification);
 };
 
 export const simulateDeviceRecovery = () => {
@@ -298,17 +247,6 @@ export const simulateDeviceRecovery = () => {
   };
 
   addActivity(activityItem);
-
-  const notification: NotificationItem = {
-    id: generateId("NOTIF"),
-    title: "Device Online",
-    detail: `${offlineDevice.name} connection restored`,
-    time: timestamp,
-    severity: "info",
-    read: false,
-  };
-
-  addNotification(notification);
 };
 
 export const simulateThreatDetected = () => {
@@ -340,17 +278,6 @@ export const simulateThreatDetected = () => {
   };
 
   addActivity(activityItem);
-
-  const notification: NotificationItem = {
-    id: generateId("NOTIF"),
-    title: "Threat Detected",
-    detail: threat.title,
-    time: timestamp,
-    severity: "high",
-    read: false,
-  };
-
-  addNotification(notification);
 };
 
 export const simulateThreatResolved = () => {
@@ -386,17 +313,6 @@ export const simulateThreatResolved = () => {
   };
 
   addActivity(activityItem);
-
-  const notification: NotificationItem = {
-    id: generateId("NOTIF"),
-    title: "Threat Resolved",
-    detail: `Threat "${openThreat.title}" marked as resolved`,
-    time: timestamp,
-    severity: "info",
-    read: false,
-  };
-
-  addNotification(notification);
 };
 
 // Export all simulation functions for easy access

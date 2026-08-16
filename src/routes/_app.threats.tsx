@@ -42,7 +42,6 @@ import { Toaster } from "@/components/ui/sonner";
 import { toast } from "sonner";
 import type { Severity, Threat, ThreatStatus, ThreatType } from "@/lib/domain";
 import { addActivity } from "@/lib/activity-store";
-import { addNotification } from "@/lib/notifications-store";
 import { setThreats, useThreatsStore } from "@/lib/threats-store";
 import { useAnalyticsService } from "@/services/analytics.service";
 
@@ -216,14 +215,6 @@ function Threats() {
         time: new Date().toISOString(),
         severity: newThreat.severity,
       });
-      addNotification({
-        id: `notification-${Date.now()}`,
-        title: "Critical threat detected",
-        detail: `${newThreat.title} was added`,
-        time: new Date().toISOString(),
-        severity: newThreat.severity === "critical" ? "critical" : "high",
-        read: false,
-      });
       toast.success("Threat added successfully.");
     }
 
@@ -252,14 +243,7 @@ function Threats() {
               : "high",
       });
       if (nextStatus === "resolved") {
-        addNotification({
-          id: `notification-${Date.now()}`,
-          title: "Threat resolved",
-          detail: `${target.title} was resolved`,
-          time: new Date().toISOString(),
-          severity: "medium",
-          read: false,
-        });
+        // Notification will be generated via the activity store
       }
     }
     toast.success(`Threat marked ${nextStatus}.`);

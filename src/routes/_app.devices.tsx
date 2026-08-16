@@ -48,7 +48,6 @@ import { Toaster } from "@/components/ui/sonner";
 import { toast } from "sonner";
 import type { Device, DeviceStatus } from "@/lib/domain";
 import { addActivity } from "@/lib/activity-store";
-import { addNotification } from "@/lib/notifications-store";
 import { setDevices, useDevicesStore } from "@/lib/devices-store";
 
 export const Route = createFileRoute("/_app/devices")({
@@ -267,16 +266,7 @@ function DevicesPage() {
       time: new Date().toISOString(),
       severity: nextStatus === "online" ? "medium" : "high",
     });
-    if (nextStatus === "offline") {
-      addNotification({
-        id: `notification-${Date.now()}`,
-        title: "Device offline",
-        detail: `${device.name} went offline`,
-        time: new Date().toISOString(),
-        severity: "high",
-        read: false,
-      });
-    }
+    // Notification will be generated via the activity store
     toast.success(
       nextStatus === "online"
         ? "Device enabled successfully."

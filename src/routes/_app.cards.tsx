@@ -43,7 +43,6 @@ import { Toaster } from "@/components/ui/sonner";
 import { toast } from "sonner";
 import type { RfidCard } from "@/lib/domain";
 import { addActivity } from "@/lib/activity-store";
-import { addNotification } from "@/lib/notifications-store";
 import { setUsers } from "@/lib/users-store";
 import { useUsersService } from "@/services/users.service";
 import { useCardsService } from "@/services/cards.service";
@@ -281,14 +280,6 @@ function Cards() {
       time: new Date().toISOString(),
       severity: "info",
     });
-    addNotification({
-      id: `notification-${Date.now()}`,
-      title: "RFID assigned",
-      detail: `${trimmedUid} was assigned`,
-      time: new Date().toISOString(),
-      severity: "medium",
-      read: false,
-    });
     toast.success("Card registered successfully.");
   };
 
@@ -307,14 +298,6 @@ function Cards() {
       detail: `${card.uid} is now ${nextStatus}`,
       time: new Date().toISOString(),
       severity: nextStatus === "active" ? "medium" : "high",
-    });
-    addNotification({
-      id: `notification-${Date.now()}`,
-      title: "RFID disabled",
-      detail: `${card.uid} was disabled`,
-      time: new Date().toISOString(),
-      severity: "high",
-      read: false,
     });
     toast.success(
       nextStatus === "active"

@@ -37,7 +37,6 @@ import {
 import { Toaster } from "@/components/ui/sonner";
 import { toast } from "sonner";
 import { addActivity } from "@/lib/activity-store";
-import { addNotification } from "@/lib/notifications-store";
 
 type UserFormValues = {
   name: string;
@@ -235,14 +234,6 @@ function UsersPage() {
         time: new Date().toISOString(),
         severity: "medium",
       });
-      addNotification({
-        id: `notification-${Date.now()}`,
-        title: "User updated",
-        detail: `${trimmedName} profile was updated`,
-        time: new Date().toISOString(),
-        severity: "medium",
-        read: false,
-      });
       toast.success("User updated successfully.");
       return;
     }
@@ -269,14 +260,6 @@ function UsersPage() {
       time: new Date().toISOString(),
       severity: "info",
     });
-    addNotification({
-      id: `notification-${Date.now()}`,
-      title: "New user added",
-      detail: `${trimmedName} was added to the system`,
-      time: new Date().toISOString(),
-      severity: "medium",
-      read: false,
-    });
     toast.success("User created successfully.", {
       description: `${trimmedName} was added to the list.`,
     });
@@ -292,14 +275,6 @@ function UsersPage() {
         detail: `${target.name} was removed`,
         time: new Date().toISOString(),
         severity: "high",
-      });
-      addNotification({
-        id: `notification-${Date.now()}`,
-        title: "User removed",
-        detail: `${target.name} was removed from the roster`,
-        time: new Date().toISOString(),
-        severity: "high",
-        read: false,
       });
     }
     toast.success("User deleted successfully.");
