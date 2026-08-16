@@ -21,7 +21,9 @@ function isNotificationWorthy(item: ActivityItem): boolean {
   return !!item.eventType;
 }
 
-function activityToNotificationBase(item: ActivityItem): Omit<NotificationItem, "read"> {
+function activityToNotificationBase(
+  item: ActivityItem,
+): Omit<NotificationItem, "read"> {
   return {
     id: item.id,
     title: item.title,
