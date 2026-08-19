@@ -7,7 +7,7 @@ interface Props {
   value: string | number;
   icon: LucideIcon;
   delta?: number;
-  tint?: "violet" | "emerald" | "rose" | "cyan" | "amber";
+  tint?: "violet" | "emerald" | "rose" | "cyan" | "amber" | "orange";
   spark?: number[];
   suffix?: string;
 }
@@ -40,6 +40,11 @@ const tints: Record<
     chip: "bg-amber-500/10 text-amber-300",
     stroke: "#FACC15",
     glow: "shadow-amber-500/10",
+  },
+  orange: {
+    chip: "bg-orange-500/10 text-orange-300",
+    stroke: "#FB923C",
+    glow: "shadow-orange-500/10",
   },
 };
 

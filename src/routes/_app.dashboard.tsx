@@ -13,6 +13,7 @@ import {
   ChevronRight,
   MapPin,
   Clock,
+  AlertTriangle,
   type LucideIcon,
 } from "lucide-react";
 import {
@@ -94,53 +95,99 @@ function Dashboard() {
         <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-violet-600/20 blur-3xl" />
         <div className="absolute -left-24 bottom-0 h-72 w-72 rounded-full bg-cyan-500/10 blur-3xl" />
         <div className="relative flex flex-col gap-6 p-8 lg:flex-row lg:items-center lg:justify-between">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1 text-[10px] font-medium uppercase tracking-widest text-emerald-300">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-[ping-slow_1.8s_ease-out_infinite] rounded-full bg-emerald-400/60" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-              </span>
-              {systemStatus}
+          <div className="flex-1">
+            <div className="flex flex-col">
+              <h1 className="font-display text-3xl font-semibold tracking-tight">
+                Sentinel One
+              </h1>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Security Operations Center
+              </p>
             </div>
-            <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight md:text-4xl">
-              Welcome back,{" "}
-              <span className="text-gradient-brand">Administrator</span>
-            </h1>
-            <p className="mt-2 max-w-xl text-sm text-muted-foreground">
-              Centralized command view of Sentinel One's IoT access mesh. Live
-              telemetry from {totalDevices} ESP32 readers across facility zones.
+            <div className="mt-4 flex items-center gap-4">
+              <div className="text-[10px] uppercase tracking-widest text-muted-foreground">
+                FACILITY STATUS
+              </div>
+              <div
+                className={`flex items-center gap-2 rounded-full border px-3 py-1 text-[10px] font-medium ${systemStatus === "SECURE" ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-300" : systemStatus === "GUARDED" ? "border-cyan-500/20 bg-cyan-500/10 text-cyan-300" : systemStatus === "DEGRADED" ? "border-yellow-500/20 bg-yellow-500/10 text-yellow-300" : "border-rose-500/20 bg-rose-500/10 text-rose-300"}`}
+              >
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-[ping-slow_1.8s_ease-out_infinite] rounded-full bg-[var(--bg-color,emerald-400)]/60" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--bg-color,emerald-400)]" />
+                </span>
+                {systemStatus}
+              </div>
+            </div>
+            <p className="mt-3 max-w-xl text-sm text-muted-foreground">
+              Real-time monitoring of authentication events, device telemetry,
+              threat intelligence, and incident response across the Sentinel One
+              edge network.
             </p>
           </div>
-          <div className="grid grid-cols-2 gap-3 text-sm md:grid-cols-4">
-            <MiniStat
-              icon={Clock}
-              label="Local time"
-              value={now.toLocaleTimeString("en-US", { hour12: false })}
-              sub={now.toLocaleDateString("en-US", {
-                month: "short",
-                day: "numeric",
-              })}
-            />
-            <MiniStat
-              icon={Gauge}
-              label="Security score"
-              value={`${securityHealthScore}/100`}
-              sub="Above baseline"
-              tone="emerald"
-            />
-            <MiniStat
-              icon={Radio}
-              label="Live devices"
-              value={`${devicesOnline}/${totalDevices}`}
-              sub={`${devicesOffline} offline`}
-            />
-            <MiniStat
-              icon={Zap}
-              label="Avg auth"
-              value={`${kpi.avgAuthMs}ms`}
-              sub="p95 · 312ms"
-              tone="cyan"
-            />
+          <div className="flex-1">
+            {/* Moved clock to top-right */}
+            <div className="absolute top-4 right-4 text-xs text-muted-foreground">
+              {now.toLocaleTimeString("en-US", { hour12: false })}
+            </div>
+            {/* Security-focused KPI row */}
+            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <KpiCard
+                label="Security Health"
+                value={`${securityHealthScore}/100`}
+                icon={Gauge}
+                tint={
+                  securityHealthScore >= 90
+                    ? "emerald"
+                    : securityHealthScore >= 75
+                      ? "cyan"
+                      : securityHealthScore >= 50
+                        ? "amber"
+                        : "rose"
+                }
+              />
+              <KpiCard
+                label="Threat Level"
+                value={threatLevel}
+                icon={Zap}
+                tint={
+                  threatLevel === "LOW"
+                    ? "emerald"
+                    : threatLevel === "MEDIUM"
+                      ? "amber"
+                      : threatLevel === "HIGH"
+                        ? "orange"
+                        : "rose"
+                }
+              />
+              <KpiCard
+                label="Active Incidents"
+                value={activeThreats}
+                icon={AlertTriangle}
+                tint={
+                  activeThreats === 0
+                    ? "emerald"
+                    : activeThreats <= 3
+                      ? "amber"
+                      : activeThreats <= 6
+                        ? "orange"
+                        : "rose"
+                }
+              />
+              <KpiCard
+                label="Readers Online"
+                value={`${devicesOnline}/${totalDevices}`}
+                icon={Radio}
+                tint={
+                  devicesOnline === totalDevices
+                    ? "emerald"
+                    : devicesOnline >= totalDevices * 0.5
+                      ? "amber"
+                      : devicesOnline > 0
+                        ? "orange"
+                        : "rose"
+                }
+              />
+            </div>
           </div>
         </div>
       </section>
