@@ -1,5 +1,10 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import {
+  createFileRoute,
+  useNavigate,
+  useRouter,
+} from "@tanstack/react-router";
 import { useState } from "react";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import {
   ShieldCheck,
   Eye,
@@ -33,16 +38,46 @@ export const Route = createFileRoute("/")({
 
 function LoginPage() {
   const navigate = useNavigate();
-  const [email, setEmail] = useState("alex.reyes@sentinelone.corp");
-  const [password, setPassword] = useState("••••••••••••");
+  const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
   const [remember, setRemember] = useState(true);
   const [loading, setLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setErrorMessage("");
     setLoading(true);
-    setTimeout(() => navigate({ to: "/dashboard" }), 900);
+
+    try {
+      const { error } =
+        await getSupabaseBrowserClient().auth.signInWithPassword({
+          email: email.trim(),
+          password,
+        });
+
+      if (error) {
+        setErrorMessage(
+          error.message === "Invalid login credentials"
+            ? "Invalid email or password. Please try again."
+            : error.message,
+        );
+        return;
+      }
+
+      await router.invalidate();
+      await navigate({ to: "/dashboard" });
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error
+          ? error.message
+          : "Unable to sign in. Please try again.",
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -212,6 +247,12 @@ function LoginPage() {
                 </>
               )}
             </button>
+
+            {errorMessage ? (
+              <p role="alert" className="text-sm text-rose-400">
+                {errorMessage}
+              </p>
+            ) : null}
 
             <div className="flex items-center gap-2 pt-2 text-[11px] text-muted-foreground">
               <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />

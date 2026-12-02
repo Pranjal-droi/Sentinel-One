@@ -1,8 +1,18 @@
-import { Outlet, createFileRoute } from "@tanstack/react-router";
+import { Outlet, createFileRoute, redirect } from "@tanstack/react-router";
 import { AppSidebar } from "@/components/app/sidebar";
 import { TopBar } from "@/components/app/topbar";
+import { getAuthenticatedUser } from "@/lib/supabase/auth";
 
 export const Route = createFileRoute("/_app")({
+  beforeLoad: async () => {
+    const user = await getAuthenticatedUser();
+
+    if (!user) {
+      throw redirect({ to: "/" });
+    }
+
+    return { authenticatedUser: user };
+  },
   component: AppLayout,
 });
 

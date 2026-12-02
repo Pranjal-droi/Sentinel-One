@@ -37,9 +37,14 @@ async function normalizeCatastrophicSsrResponse(
   console.error(
     consumeLastCapturedError() ?? new Error(`h3 swallowed SSR error: ${body}`),
   );
+  const headers = new Headers(response.headers);
+  headers.set("content-type", "text/html; charset=utf-8");
+  headers.delete("content-length");
+  headers.delete("content-encoding");
+
   return new Response(renderErrorPage(), {
     status: 500,
-    headers: { "content-type": "text/html; charset=utf-8" },
+    headers,
   });
 }
 

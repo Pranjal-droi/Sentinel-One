@@ -3,11 +3,23 @@ import { ShieldCheck, ChevronLeft, LogOut } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { navItems } from "./nav-items";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export function AppSidebar() {
   const [collapsed, setCollapsed] = useState(false);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const navigate = useNavigate();
+
+  const handleSignOut = async () => {
+    const { error } = await getSupabaseBrowserClient().auth.signOut();
+
+    if (error) {
+      console.error("Unable to sign out of Supabase Auth.", error);
+      return;
+    }
+
+    await navigate({ to: "/" });
+  };
 
   return (
     <aside
@@ -84,7 +96,7 @@ export function AppSidebar() {
 
       <div className="absolute inset-x-3 bottom-3">
         <button
-          onClick={() => navigate({ to: "/" })}
+          onClick={handleSignOut}
           className="flex w-full items-center gap-3 rounded-xl border border-sidebar-border bg-sidebar-accent/40 px-3 py-2.5 text-sm text-muted-foreground hover:text-foreground hover:bg-sidebar-accent"
         >
           <LogOut className="h-[18px] w-[18px]" />
